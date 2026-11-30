@@ -1,0 +1,93 @@
+=================== 01_ingest | 2026-11-30 15:55:58 UTC | namespace=bigdata-local | user=onyxia | host=usgs-pipeline-zrvks ===================
+[2026-11-30T15:55:59+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-01-01&endtime=2024-02-01&orderby=time-asc
+[2026-11-30T15:56:01+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=01/earthquakes_2024_01.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:01+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-02-01&endtime=2024-03-01&orderby=time-asc
+[2026-11-30T15:56:02+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=02/earthquakes_2024_02.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:02+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-03-01&endtime=2024-04-01&orderby=time-asc
+[2026-11-30T15:56:04+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=03/earthquakes_2024_03.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:04+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-04-01&endtime=2024-05-01&orderby=time-asc
+[2026-11-30T15:56:05+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=04/earthquakes_2024_04.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:05+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-05-01&endtime=2024-06-01&orderby=time-asc
+[2026-11-30T15:56:06+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=05/earthquakes_2024_05.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:06+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-06-01&endtime=2024-07-01&orderby=time-asc
+[2026-11-30T15:56:07+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=06/earthquakes_2024_06.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:07+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-07-01&endtime=2024-08-01&orderby=time-asc
+[2026-11-30T15:56:08+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=07/earthquakes_2024_07.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:08+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-08-01&endtime=2024-09-01&orderby=time-asc
+[2026-11-30T15:56:10+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=08/earthquakes_2024_08.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:10+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-09-01&endtime=2024-10-01&orderby=time-asc
+[2026-11-30T15:56:11+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=09/earthquakes_2024_09.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:11+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-10-01&endtime=2024-11-01&orderby=time-asc
+[2026-11-30T15:56:12+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=10/earthquakes_2024_10.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:12+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-11-01&endtime=2024-12-01&orderby=time-asc
+[2026-11-30T15:56:14+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=11/earthquakes_2024_11.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:14+00:00] [bigdata-local@usgs-pipeline-zrvks] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-12-01&endtime=2025-01-01&orderby=time-asc
+[2026-11-30T15:56:15+00:00] [bigdata-local@usgs-pipeline-zrvks]   bigdata_project/raw/usgs_earthquakes_2024/month=12/earthquakes_2024_12.csv deja present (meme sha256), on saute
+[2026-11-30T15:56:16+00:00] [bigdata-local@usgs-pipeline-zrvks] ingestion terminee : 25153 lignes, 4807824 octets (4.81 Mo) en 16.8s
+=================== 01_ingest termine | 2026-11-30 15:56:16 UTC | namespace=bigdata-local | user=onyxia | host=usgs-pipeline-zrvks ===================
+=================== 02_spark | 2026-11-30 15:56:16 UTC | namespace=bigdata-local | user=onyxia | host=usgs-pipeline-zrvks ===================
+[2026-11-30T15:56:59+00:00] [bigdata-local@usgs-pipeline-zrvks] Spark 4.3.0 master=local[2] app=local-1796054210681
+[2026-11-30T15:56:59+00:00] [bigdata-local@usgs-pipeline-zrvks] lecture s3a://bigdata-local/bigdata_project/raw/usgs_earthquakes_2024
+[2026-11-30T15:57:21+00:00] [bigdata-local@usgs-pipeline-zrvks] lignes brutes : 25153
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite malformed_rows                  0  -> ligne ecartee
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite unparsable_time                 0  -> ligne ecartee
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite duplicate_id                    0  -> doublon supprime (on garde la version 'updated' la plus recente)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite non_earthquake_type           199  -> ecarte de l'analyse (explosions, carrieres, ice quake...)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite status_automatic              354  -> garde, flag is_reviewed=false
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite negative_depth                102  -> garde (au-dessus du niveau de la mer), depth_km ramene a 0
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite coord_out_of_range              0  -> ligne ecartee
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite mag_null                        0  -> ligne ecartee
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite time_outside_2024               0  -> ligne ecartee
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite month_mismatch                  0  -> controle seulement
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite place_named_event               6  -> region extraite apres suppression du suffixe 'Earthquake'
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite place_without_country        2841  -> region extraite par regles (zones oceaniques)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite mag_more_than_1_decimal      3684  -> arrondi au 0.1 pour l'analyse G-R (mag_bin)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite magtype_unknown                 0  -> famille 'other'
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite n_distinct_magtype             10  -> regroupe en familles Mw / mb / ML_Md
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite null_nst                     1558  -> garde a null (colonne non utilisee)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite null_gap                     1559  -> garde a null (colonne non utilisee)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite null_dmin                    1639  -> garde a null (colonne non utilisee)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite null_rms                        1  -> garde a null (colonne non utilisee)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite null_horizontalError         1822  -> garde a null (colonne non utilisee)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite null_magError                1737  -> garde a null (colonne non utilisee)
+[2026-11-30T15:57:29+00:00] [bigdata-local@usgs-pipeline-zrvks]   qualite null_magNst                  1598  -> garde a null (colonne non utilisee)
+[2026-11-30T15:57:46+00:00] [bigdata-local@usgs-pipeline-zrvks] evenements retenus (seismes) : 24954
+[2026-11-30T15:58:19+00:00] [bigdata-local@usgs-pipeline-zrvks] top 10 regions par energie liberee :
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    1. Japan                  n= 1201 M4.5+= 535 Mmax=7.5 part_energie=19.383%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    2. Taiwan                 n=  446 M4.5+= 223 Mmax=7.4 part_energie=10.735%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    3. Chile                  n=  565 M4.5+= 171 Mmax=7.4 part_energie=10.383%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    4. Vanuatu                n=  446 M4.5+= 254 Mmax=7.3 part_energie=8.467%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    5. Philippines            n=  772 M4.5+= 427 Mmax=7.1 part_energie=6.54%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    6. Peru                   n=  256 M4.5+= 108 Mmax=7.2 part_energie=5.203%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    7. Tonga                  n=  616 M4.5+= 328 Mmax=6.9 part_energie=4.349%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    8. Papua New Guinea       n=  609 M4.5+= 316 Mmax=6.9 part_energie=4.281%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]    9. Russia                 n=  415 M4.5+= 134 Mmax=7.0 part_energie=3.351%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks]   10. China                  n=  370 M4.5+= 143 Mmax=7.0 part_energie=2.67%
+[2026-11-30T15:58:20+00:00] [bigdata-local@usgs-pipeline-zrvks] Gutenberg-Richter :
+[2026-11-30T15:58:23+00:00] [bigdata-local@usgs-pipeline-zrvks]   all                n= 24954 Mc=4.6 n>=Mc= 4613 b=1.218 +/- 0.018 a=9.27
+[2026-11-30T15:58:23+00:00] [bigdata-local@usgs-pipeline-zrvks]   family_ML_Md       n= 10266 Mc=2.8 n>=Mc= 6155 b=1.093 +/- 0.011 a=6.85
+[2026-11-30T15:58:23+00:00] [bigdata-local@usgs-pipeline-zrvks]   family_Mw          n=  2020 Mc=5.3 n>=Mc=  531 b=1.036 +/- 0.043 a=8.22
+[2026-11-30T15:58:23+00:00] [bigdata-local@usgs-pipeline-zrvks]   family_mb          n= 12668 Mc=4.6 n>=Mc= 3263 b=1.947 +/- 0.028 a=12.47
+[2026-11-30T15:58:23+00:00] [bigdata-local@usgs-pipeline-zrvks]   global_neic        n= 18455 Mc=4.6 n>=Mc= 4566 b=1.219 +/- 0.018 a=9.27
+[2026-11-30T15:58:23+00:00] [bigdata-local@usgs-pipeline-zrvks]   regional_networks  n=  6499 Mc=2.8 n>=Mc= 3879 b=0.902 +/- 0.013 a=6.12
+[2026-11-30T15:58:23+00:00] [bigdata-local@usgs-pipeline-zrvks] run_info {"tag": "x1", "app_id": "local-1796054210681", "master": "local[2]", "spark_version": "4.3.0", "namespace": "bigdata-local", "default_parallelism": 2, "executors": 0, "n_raw": 25153, "n_clean": 24954, "input": "s3a://bigdata-local/bigdata_project/raw/usgs_earthquakes_2024", "output": "s3a://bigdata-local/bigdata_project/processed", "total_s": 107.1, "read_s": 45.26, "clean_s": 24.64, "write_s": 33.2, "finished_at": "2026-11-30T15:58:23+0000"}
+=================== 02_spark termine | 2026-11-30 15:58:28 UTC | namespace=bigdata-local | user=onyxia | host=usgs-pipeline-zrvks ===================
+=================== 03_verify | 2026-11-30 15:58:28 UTC | namespace=bigdata-local | user=onyxia | host=usgs-pipeline-zrvks ===================
+[2026-11-30T15:58:29+00:00] [bigdata-local@usgs-pipeline-zrvks] DuckDB 2.0.1 namespace=bigdata-local lecture s3://bigdata-local/bigdata_project/raw/usgs_earthquakes_2024
+[2026-11-30T15:58:30+00:00] [bigdata-local@usgs-pipeline-zrvks] 25153 lignes brutes relues par DuckDB
+[2026-11-30T15:58:31+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V1 lignes brutes = API count USGS  25153 lignes, 25153 annoncees par l'API, ecarts=[]
+[2026-11-30T15:58:31+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V2 seismes/mois DuckDB = Spark  total DuckDB=24954 Spark=24954 ecarts={}
+[2026-11-30T15:58:31+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V3 energie totale DuckDB = Spark  DuckDB=8.400462e+16 J  Spark=8.400462e+16 J
+[2026-11-30T15:58:31+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V4 valeur b (all)  python Mc=4.6 n=4613 b=1.2181 | Spark Mc=4.6 n=4613 b=1.2181
+[2026-11-30T15:58:31+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V4 valeur b (global_neic)  python Mc=4.6 n=4566 b=1.2187 | Spark Mc=4.6 n=4566 b=1.2187
+[2026-11-30T15:58:31+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V4 valeur b (regional_networks)  python Mc=2.8 n=3879 b=0.9023 | Spark Mc=2.8 n=3879 b=0.9023
+[2026-11-30T15:58:31+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V4 valeur b (family_Mw)  python Mc=5.3 n=531 b=1.0362 | Spark Mc=5.3 n=531 b=1.0362
+[2026-11-30T15:58:31+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V4 valeur b (family_mb)  python Mc=4.6 n=3263 b=1.9472 | Spark Mc=4.6 n=3263 b=1.9472
+[2026-11-30T15:58:32+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V5 plus fort seisme = fiche USGS  us6000m0xl M7.5 '2024 Noto Peninsula, Japan Earthquake' | API: M7.5 'M 7.5 - 2024 Noto Peninsula, Japan Earthquake'
+[2026-11-30T15:58:32+00:00] [bigdata-local@usgs-pipeline-zrvks] PASS  V6 region Japan (LIKE brut) = Spark  brut n=1201 E=1.6283e+16 | Spark n=1201 E=1.6283e+16 (19.4% de l'energie mondiale)
+[2026-11-30T15:58:32+00:00] [bigdata-local@usgs-pipeline-zrvks] verification terminee : 10 PASS / 0 FAIL
+=================== 03_verify termine | 2026-11-30 15:58:32 UTC | namespace=bigdata-local | user=onyxia | host=usgs-pipeline-zrvks ===================
+=================== 05_s3_ls | 2026-11-30 15:58:32 UTC | namespace=bigdata-local | user=onyxia | host=usgs-pipeline-zrvks ===================
+[2026-11-30T15:58:32+00:00] [bigdata-local@usgs-pipeline-zrvks] contenu de s3://bigdata-local/bigdata_project/ (endpoint http://172.19.0.3:9000, namespace bigdata-local)
+[2026-11-30T15:58:33+00:00] [bigdata-local@usgs-pipeline-zrvks] 96 objets, 7.99 Mo
+=================== 05_s3_ls termine | 2026-11-30 15:58:33 UTC | namespace=bigdata-local | user=onyxia | host=usgs-pipeline-zrvks ===================

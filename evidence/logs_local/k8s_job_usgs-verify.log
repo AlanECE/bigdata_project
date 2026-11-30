@@ -1,0 +1,15 @@
+=================== 03_verify | 2026-11-30 15:59:06 UTC | namespace=bigdata-local | user=onyxia | host=usgs-verify-rb4vl ===================
+[2026-11-30T15:59:07+00:00] [bigdata-local@usgs-verify-rb4vl] DuckDB 2.0.1 namespace=bigdata-local lecture s3://bigdata-local/bigdata_project/raw/usgs_earthquakes_2024
+[2026-11-30T15:59:08+00:00] [bigdata-local@usgs-verify-rb4vl] 25153 lignes brutes relues par DuckDB
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V1 lignes brutes = API count USGS  25153 lignes, 25153 annoncees par l'API, ecarts=[]
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V2 seismes/mois DuckDB = Spark  total DuckDB=24954 Spark=24954 ecarts={}
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V3 energie totale DuckDB = Spark  DuckDB=8.400462e+16 J  Spark=8.400462e+16 J
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V4 valeur b (all)  python Mc=4.6 n=4613 b=1.2181 | Spark Mc=4.6 n=4613 b=1.2181
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V4 valeur b (global_neic)  python Mc=4.6 n=4566 b=1.2187 | Spark Mc=4.6 n=4566 b=1.2187
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V4 valeur b (regional_networks)  python Mc=2.8 n=3879 b=0.9023 | Spark Mc=2.8 n=3879 b=0.9023
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V4 valeur b (family_Mw)  python Mc=5.3 n=531 b=1.0362 | Spark Mc=5.3 n=531 b=1.0362
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V4 valeur b (family_mb)  python Mc=4.6 n=3263 b=1.9472 | Spark Mc=4.6 n=3263 b=1.9472
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V5 plus fort seisme = fiche USGS  us6000m0xl M7.5 '2024 Noto Peninsula, Japan Earthquake' | API: M7.5 'M 7.5 - 2024 Noto Peninsula, Japan Earthquake'
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] PASS  V6 region Japan (LIKE brut) = Spark  brut n=1201 E=1.6283e+16 | Spark n=1201 E=1.6283e+16 (19.4% de l'energie mondiale)
+[2026-11-30T15:59:09+00:00] [bigdata-local@usgs-verify-rb4vl] verification terminee : 10 PASS / 0 FAIL
+=================== 03_verify termine | 2026-11-30 15:59:09 UTC | namespace=bigdata-local | user=onyxia | host=usgs-verify-rb4vl ===================
