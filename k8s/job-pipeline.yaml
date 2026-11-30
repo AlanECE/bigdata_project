@@ -17,6 +17,8 @@ spec:
       labels: {app: usgs-bigdata, step: all}
     spec:
       restartPolicy: Never
+      # l'image onyxia tourne en uid 1000 : le clone doit appartenir au meme utilisateur
+      securityContext: {runAsUser: 1000, runAsGroup: 100, fsGroup: 100}
       initContainers:
         - name: git-clone
           image: alpine/git:2.47.2
@@ -24,6 +26,8 @@ spec:
           env:
             - name: REPO_URL
               value: https://github.com/AlanECE/bigdata_project.git
+            - name: HOME
+              value: /tmp
           volumeMounts: [{name: work, mountPath: /work}]
       containers:
         - name: pipeline
