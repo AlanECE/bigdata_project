@@ -1,0 +1,38 @@
+# Job de verification independante (DuckDB, sans Spark) : relit le brut dans S3
+# et compare avec les sorties Spark + l'API USGS. Code retour 1 si un controle echoue.
+#   kubectl apply -f k8s/job-verify.yaml && kubectl logs -f job/usgs-verify
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: usgs-verify
+  labels: {app: usgs-bigdata, step: verify}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: usgs-bigdata, step: verify}
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: git-clone
+          image: alpine/git:2.47.2
+          args: ["clone", "--depth", "1", "$(REPO_URL)", "/work/bigdata_project"]
+          env:
+            - name: REPO_URL
+              value: https://github.com/AlanECE/bigdata_project.git
+          volumeMounts: [{name: work, mountPath: /work}]
+      containers:
+        - name: verify
+          image: inseefrlab/onyxia-pyspark:py3.13.15-spark4.3.0
+          workingDir: /work/bigdata_project
+          command: ["bash", "src/run_all.sh", "verify"]
+          envFrom:
+            - secretRef: {name: s3-credentials}
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "1", memory: 2Gi}
+          volumeMounts: [{name: work, mountPath: /work}]
+      volumes:
+        - name: work
+          emptyDir: {}
