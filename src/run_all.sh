@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Lance tout le pipeline. Usage (depuis la racine du depot) :
 #   export S3_BUCKET=<votre_idep_onyxia>      # bucket perso Onyxia
-#   bash src/run_all.sh [ingest|spark|verify|bench|bench_spark|ls|all]
+#   bash src/run_all.sh [etape ...]   etapes : ingest spark verify bench bench_spark ls all
+#   ex : bash src/run_all.sh spark verify
 # Chaque etape est relancable seule (idempotente : ecriture en mode overwrite).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${S3_BUCKET:?export S3_BUCKET=<votre_idep_onyxia>}"
 export S3_PREFIX="${S3_PREFIX:-bigdata_project}"
-STEP="${1:-all}"
+STEPS=" ${*:-all} "
+want() { for s in "$@"; do [[ $STEPS == *" $s "* ]] && return 0; done; return 1; }
 mkdir -p logs
 NS=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace 2>/dev/null || echo "${KUBERNETES_NAMESPACE:-local-docker}")
 banner() { echo "=================== $1 | $(date '+%Y-%m-%d %H:%M:%S %Z') | namespace=$NS | user=$(whoami) | host=$(hostname) ==================="; }
@@ -21,21 +23,21 @@ run() {  # run <nom> <commande...> -> log horodate dans logs/
   banner "$name termine" | tee -a "logs/${name}.log"
 }
 
-if [[ $STEP == ingest || $STEP == all ]]; then
+if want ingest all; then
   run 01_ingest python src/01_ingest.py ${INGEST_ARGS:-}
 fi
-if [[ $STEP == spark || $STEP == all ]]; then
+if want spark all; then
   # sur Onyxia spark-defaults fixe deja master=k8s (executors = pods du namespace)
   run 02_spark spark-submit ${SPARK_MASTER:+--master $SPARK_MASTER} \
       --conf spark.ui.showConsoleProgress=false ${SPARK_EXTRA_CONF:-} --py-files src/common.py src/02_spark_pipeline.py
 fi
-if [[ $STEP == verify || $STEP == all ]]; then
+if want verify all; then
   run 03_verify python src/03_verify.py
 fi
-if [[ $STEP == bench || $STEP == all ]]; then
+if want bench all; then
   run 04_benchmark python src/04_benchmark.py ${BENCH_ARGS:-}
 fi
-if [[ $STEP == bench || $STEP == bench_spark || $STEP == all ]]; then
+if want bench bench_spark all; then
   # pipeline complet sur x100 (fichier genere par le benchmark, spark local)
   BD="${BENCH_DIR:-/tmp/bench}"
   if [[ -f $BD/x100/data.csv ]]; then
@@ -50,6 +52,6 @@ if [[ $STEP == bench || $STEP == bench_spark || $STEP == all ]]; then
       --conf spark.ui.showConsoleProgress=false ${SPARK_EXTRA_CONF:-} --py-files src/common.py \
       src/02_spark_pipeline.py --output "s3a://$S3_BUCKET/$S3_PREFIX/bench/out_p200" --tag p200
 fi
-if [[ $STEP == ls || $STEP == all ]]; then
+if want ls all; then
   run 05_s3_ls python src/s3_ls.py
 fi

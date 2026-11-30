@@ -29,15 +29,12 @@ spec:
         - name: pipeline
           image: inseefrlab/onyxia-pyspark:py3.13.15-spark4.3.0
           workingDir: /work/bigdata_project
+          # etapes enchainees (le benchmark, plus lourd, se lance a part : args ["bench"])
           command: ["bash", "src/run_all.sh"]
-          args: ["$(STEP)"]
+          args: ["ingest", "spark", "verify", "ls"]
           env:
-            - name: STEP
-              value: all
             - name: SPARK_MASTER          # spark local dans le pod
               value: local[2]
-            - name: BENCH_ARGS
-              value: --factors 1 10 --repeat 3
           envFrom:
             - secretRef: {name: s3-credentials}
           resources:
