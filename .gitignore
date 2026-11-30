@@ -1,0 +1,10 @@
+data/
+logs/
+__pycache__/
+*.pyc
+.env
+spark-warehouse/
+metastore_db/
+derby.log
+src/local/.minio/
+src/local/spark-events/
