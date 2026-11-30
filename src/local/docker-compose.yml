@@ -1,0 +1,52 @@
+# Environnement local qui imite Onyxia : stockage S3 (RustFS) + l'image Spark utilisee par
+# les services Onyxia (inseefrlab/onyxia-pyspark). Sert a tester avant le cluster.
+#   cd src/local && docker compose up -d
+#   docker compose exec runner python src/local/create_bucket.py
+#   docker compose exec runner bash src/run_all.sh
+name: bigdata-usgs
+services:
+  s3:
+    # MinIO n'est plus publie sur Docker Hub : on prend RustFS, compatible S3
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: localadmin
+      RUSTFS_SECRET_KEY: localadmin123
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [s3-data:/data]
+
+  runner:
+    image: inseefrlab/onyxia-pyspark:py3.13.15-spark4.3.0
+    depends_on: [s3]
+    command: ["sleep", "infinity"]
+    user: root
+    working_dir: /home/onyxia/work/bigdata_project
+    environment:
+      S3_BUCKET: bigdata-local
+      S3_PREFIX: bigdata_project
+      AWS_S3_ENDPOINT: http://s3:9000
+      AWS_ACCESS_KEY_ID: localadmin
+      AWS_SECRET_ACCESS_KEY: localadmin123
+      AWS_DEFAULT_REGION: us-east-1
+      KUBERNETES_NAMESPACE: local-docker
+      TZ: Europe/Paris
+      SPARK_MASTER: local[*]
+      SPARK_EXTRA_CONF: --conf spark.eventLog.enabled=true --conf spark.eventLog.dir=file:///spark-events
+      BENCH_DIR: /tmp/bench
+    volumes:
+      - ../..:/home/onyxia/work/bigdata_project
+      - spark-events:/spark-events
+
+  spark-history:
+    image: inseefrlab/onyxia-pyspark:py3.13.15-spark4.3.0
+    user: root
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["/opt/spark/bin/spark-class org.apache.spark.deploy.history.HistoryServer"]
+    environment:
+      SPARK_HISTORY_OPTS: -Dspark.history.fs.logDirectory=file:///spark-events -Dspark.history.fs.update.interval=5s
+    ports: ["18080:18080"]
+    volumes: [spark-events:/spark-events]
+
+volumes:
+  s3-data:
+  spark-events:
