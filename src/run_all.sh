@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Lance tout le pipeline. Usage (depuis la racine du depot) :
+#   export S3_BUCKET=<votre_idep_onyxia>      # bucket perso Onyxia
+#   bash src/run_all.sh [ingest|spark|verify|bench|bench_spark|ls|all]
+# Chaque etape est relancable seule (idempotente : ecriture en mode overwrite).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${S3_BUCKET:?export S3_BUCKET=<votre_idep_onyxia>}"
+export S3_PREFIX="${S3_PREFIX:-bigdata_project}"
+STEP="${1:-all}"
+mkdir -p logs
+NS=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace 2>/dev/null || echo "${KUBERNETES_NAMESPACE:-local-docker}")
+banner() { echo "=================== $1 | $(date '+%Y-%m-%d %H:%M:%S %Z') | namespace=$NS | user=$(whoami) | host=$(hostname) ==================="; }
+
+pip install -q -r src/requirements.txt 2>&1 | tail -1 || true
+
+run() {  # run <nom> <commande...> -> log horodate dans logs/
+  local name=$1; shift
+  banner "$name" | tee "logs/${name}.log"
+  "$@" 2>&1 | tee -a "logs/${name}.log"
+  banner "$name termine" | tee -a "logs/${name}.log"
+}
+
+if [[ $STEP == ingest || $STEP == all ]]; then
+  run 01_ingest python src/01_ingest.py ${INGEST_ARGS:-}
+fi
+if [[ $STEP == spark || $STEP == all ]]; then
+  # sur Onyxia spark-defaults fixe deja master=k8s (executors = pods du namespace)
+  run 02_spark spark-submit ${SPARK_MASTER:+--master $SPARK_MASTER} \
+      --conf spark.ui.showConsoleProgress=false ${SPARK_EXTRA_CONF:-} --py-files src/common.py src/02_spark_pipeline.py
+fi
+if [[ $STEP == verify || $STEP == all ]]; then
+  run 03_verify python src/03_verify.py
+fi
+if [[ $STEP == bench || $STEP == all ]]; then
+  run 04_benchmark python src/04_benchmark.py ${BENCH_ARGS:-}
+fi
+if [[ $STEP == bench || $STEP == bench_spark || $STEP == all ]]; then
+  # pipeline complet sur x100 (fichier genere par le benchmark, spark local)
+  BD="${BENCH_DIR:-/tmp/bench}"
+  if [[ -f $BD/x100/data.csv ]]; then
+    # avec 1g de driver (defaut) ce run plante en SparkOutOfMemoryError, d'ou 2g
+    run 04b_spark_x100 spark-submit --master "local[*]" --driver-memory "${X100_DRIVER_MEM:-2g}" \
+        --conf spark.ui.showConsoleProgress=false \
+        ${SPARK_EXTRA_CONF:-} --py-files src/common.py src/02_spark_pipeline.py \
+        --input "file://$BD/x100/data.csv" --output "file://$BD/out_x100" --tag x100
+  fi
+  # meme pipeline x1 avec les 200 partitions de shuffle par defaut (pour comparer)
+  SPARK_SHUFFLE_PARTITIONS=200 run 04c_spark_p200 spark-submit ${SPARK_MASTER:+--master $SPARK_MASTER} \
+      --conf spark.ui.showConsoleProgress=false ${SPARK_EXTRA_CONF:-} --py-files src/common.py \
+      src/02_spark_pipeline.py --output "s3a://$S3_BUCKET/$S3_PREFIX/bench/out_p200" --tag p200
+fi
+if [[ $STEP == ls || $STEP == all ]]; then
+  run 05_s3_ls python src/s3_ls.py
+fi
