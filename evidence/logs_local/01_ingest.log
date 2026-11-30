@@ -1,0 +1,27 @@
+=================== 01_ingest | 2026-11-30 15:30:57 CET | namespace=local-docker | user=root | host=5d961e4d897c ===================
+[2026-11-30T15:30:58+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-01-01&endtime=2024-02-01&orderby=time-asc
+[2026-11-30T15:31:01+01:00] [local-docker@5d961e4d897c]   PUT s3://bigdata-local/bigdata_project/raw/usgs_earthquakes_2024/month=01/earthquakes_2024_01.csv  427855 octets  2249 lignes  (API count=2249)
+[2026-11-30T15:31:01+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-02-01&endtime=2024-03-01&orderby=time-asc
+[2026-11-30T15:31:02+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=02/earthquakes_2024_02.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:02+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-03-01&endtime=2024-04-01&orderby=time-asc
+[2026-11-30T15:31:04+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=03/earthquakes_2024_03.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:04+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-04-01&endtime=2024-05-01&orderby=time-asc
+[2026-11-30T15:31:05+01:00] [local-docker@5d961e4d897c]   PUT s3://bigdata-local/bigdata_project/raw/usgs_earthquakes_2024/month=04/earthquakes_2024_04.csv  433399 octets  2279 lignes  (API count=2279)
+[2026-11-30T15:31:05+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-05-01&endtime=2024-06-01&orderby=time-asc
+[2026-11-30T15:31:07+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=05/earthquakes_2024_05.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:07+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-06-01&endtime=2024-07-01&orderby=time-asc
+[2026-11-30T15:31:08+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=06/earthquakes_2024_06.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:08+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-07-01&endtime=2024-08-01&orderby=time-asc
+[2026-11-30T15:31:10+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=07/earthquakes_2024_07.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:10+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-08-01&endtime=2024-09-01&orderby=time-asc
+[2026-11-30T15:31:13+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=08/earthquakes_2024_08.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:13+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-09-01&endtime=2024-10-01&orderby=time-asc
+[2026-11-30T15:31:15+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=09/earthquakes_2024_09.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:15+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-10-01&endtime=2024-11-01&orderby=time-asc
+[2026-11-30T15:31:16+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=10/earthquakes_2024_10.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:16+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-11-01&endtime=2024-12-01&orderby=time-asc
+[2026-11-30T15:31:18+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=11/earthquakes_2024_11.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:18+01:00] [local-docker@5d961e4d897c] GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minmagnitude=2.5&starttime=2024-12-01&endtime=2025-01-01&orderby=time-asc
+[2026-11-30T15:31:19+01:00] [local-docker@5d961e4d897c]   bigdata_project/raw/usgs_earthquakes_2024/month=12/earthquakes_2024_12.csv deja present (meme sha256), on saute
+[2026-11-30T15:31:19+01:00] [local-docker@5d961e4d897c] ingestion terminee : 25153 lignes, 4807824 octets (4.81 Mo) en 21.2s
+=================== 01_ingest termine | 2026-11-30 15:31:19 CET | namespace=local-docker | user=root | host=5d961e4d897c ===================

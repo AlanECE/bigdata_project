@@ -1,0 +1,25 @@
+=================== 04_benchmark | 2026-11-30 15:34:01 CET | namespace=local-docker | user=root | host=5d961e4d897c ===================
+[2026-11-30T15:34:46+01:00] [local-docker@5d961e4d897c] benchmark namespace=local-docker cpu=8 spark master=local[*]
+[2026-11-30T15:34:50+01:00] [local-docker@5d961e4d897c] x1: CSV 4.8 Mo  Parquet(zstd) 1.2 Mo
+[2026-11-30T15:34:50+01:00] [local-docker@5d961e4d897c]   x1    csv      pandas     0.137 s  (92 groupes)
+[2026-11-30T15:34:51+01:00] [local-docker@5d961e4d897c]   x1    csv      duckdb     0.217 s  (92 groupes)
+[2026-11-30T15:35:23+01:00] [local-docker@5d961e4d897c]   x1    csv      spark      4.293 s  (92 groupes)
+[2026-11-30T15:35:24+01:00] [local-docker@5d961e4d897c]   x1    parquet  pandas     0.187 s  (92 groupes)
+[2026-11-30T15:35:24+01:00] [local-docker@5d961e4d897c]   x1    parquet  duckdb     0.035 s  (92 groupes)
+[2026-11-30T15:35:34+01:00] [local-docker@5d961e4d897c]   x1    parquet  spark      3.296 s  (92 groupes)
+[2026-11-30T15:35:44+01:00] [local-docker@5d961e4d897c] x10: CSV 48.5 Mo  Parquet(zstd) 5.8 Mo
+[2026-11-30T15:35:47+01:00] [local-docker@5d961e4d897c]   x10   csv      pandas     0.452 s  (92 groupes)
+[2026-11-30T15:35:48+01:00] [local-docker@5d961e4d897c]   x10   csv      duckdb     0.359 s  (92 groupes)
+[2026-11-30T15:35:56+01:00] [local-docker@5d961e4d897c]   x10   csv      spark      1.891 s  (92 groupes)
+[2026-11-30T15:36:00+01:00] [local-docker@5d961e4d897c]   x10   parquet  pandas     1.287 s  (92 groupes)
+[2026-11-30T15:36:00+01:00] [local-docker@5d961e4d897c]   x10   parquet  duckdb     0.074 s  (92 groupes)
+[2026-11-30T15:36:04+01:00] [local-docker@5d961e4d897c]   x10   parquet  spark      1.208 s  (92 groupes)
+[2026-11-30T15:37:25+01:00] [local-docker@5d961e4d897c] x100: CSV 487.8 Mo  Parquet(zstd) 56.8 Mo
+[2026-11-30T15:38:34+01:00] [local-docker@5d961e4d897c]   x100  csv      pandas    13.666 s  (92 groupes)
+[2026-11-30T15:39:03+01:00] [local-docker@5d961e4d897c]   x100  csv      duckdb     4.142 s  (92 groupes)
+[2026-11-30T15:40:38+01:00] [local-docker@5d961e4d897c]   x100  csv      spark      6.872 s  (92 groupes)
+[2026-11-30T15:41:25+01:00] [local-docker@5d961e4d897c]   x100  parquet  pandas     7.359 s  (92 groupes)
+[2026-11-30T15:41:29+01:00] [local-docker@5d961e4d897c]   x100  parquet  duckdb     1.201 s  (92 groupes)
+[2026-11-30T15:41:52+01:00] [local-docker@5d961e4d897c]   x100  parquet  spark      2.080 s  (92 groupes)
+[2026-11-30T15:41:58+01:00] [local-docker@5d961e4d897c] benchmark ecrit dans processed/benchmark/benchmark.json
+=================== 04_benchmark termine | 2026-11-30 15:42:11 CET | namespace=local-docker | user=root | host=5d961e4d897c ===================

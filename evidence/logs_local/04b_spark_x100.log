@@ -1,0 +1,47 @@
+=================== 04b_spark_x100 | 2026-11-30 15:45:45 CET | namespace=local-docker | user=root | host=5d961e4d897c ===================
+[2026-11-30T15:46:44+01:00] [local-docker@5d961e4d897c] Spark 4.3.0 master=local[*] app=local-1796049986474
+[2026-11-30T15:46:44+01:00] [local-docker@5d961e4d897c] lecture file:///tmp/bench/x100/data.csv
+[2026-11-30T15:50:33+01:00] [local-docker@5d961e4d897c] lignes brutes : 2515300
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite malformed_rows                  0  -> ligne ecartee
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite unparsable_time                 0  -> ligne ecartee
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite duplicate_id                    0  -> doublon supprime (on garde la version 'updated' la plus recente)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite non_earthquake_type         19900  -> ecarte de l'analyse (explosions, carrieres, ice quake...)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite status_automatic            35400  -> garde, flag is_reviewed=false
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite negative_depth              10200  -> garde (au-dessus du niveau de la mer), depth_km ramene a 0
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite coord_out_of_range              0  -> ligne ecartee
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite mag_null                        0  -> ligne ecartee
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite time_outside_2024               0  -> ligne ecartee
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite month_mismatch                  0  -> controle seulement
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite place_named_event             600  -> region extraite apres suppression du suffixe 'Earthquake'
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite place_without_country      284100  -> region extraite par regles (zones oceaniques)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite mag_more_than_1_decimal    368400  -> arrondi au 0.1 pour l'analyse G-R (mag_bin)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite magtype_unknown                 0  -> famille 'other'
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite n_distinct_magtype             10  -> regroupe en familles Mw / mb / ML_Md
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite null_nst                   155800  -> garde a null (colonne non utilisee)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite null_gap                   155900  -> garde a null (colonne non utilisee)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite null_dmin                  163900  -> garde a null (colonne non utilisee)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite null_rms                      100  -> garde a null (colonne non utilisee)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite null_horizontalError       182200  -> garde a null (colonne non utilisee)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite null_magError              173700  -> garde a null (colonne non utilisee)
+[2026-11-30T15:51:55+01:00] [local-docker@5d961e4d897c]   qualite null_magNst                159800  -> garde a null (colonne non utilisee)
+[2026-11-30T15:53:11+01:00] [local-docker@5d961e4d897c] evenements retenus (seismes) : 2495400
+[2026-11-30T15:54:37+01:00] [local-docker@5d961e4d897c] top 10 regions par energie liberee :
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    1. Japan                  n=120100 M4.5+=53500 Mmax=7.5 part_energie=19.383%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    2. Taiwan                 n=44600 M4.5+=22300 Mmax=7.4 part_energie=10.735%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    3. Chile                  n=56500 M4.5+=17100 Mmax=7.4 part_energie=10.383%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    4. Vanuatu                n=44600 M4.5+=25400 Mmax=7.3 part_energie=8.467%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    5. Philippines            n=77200 M4.5+=42700 Mmax=7.1 part_energie=6.54%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    6. Peru                   n=25600 M4.5+=10800 Mmax=7.2 part_energie=5.203%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    7. Tonga                  n=61600 M4.5+=32800 Mmax=6.9 part_energie=4.349%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    8. Papua New Guinea       n=60900 M4.5+=31600 Mmax=6.9 part_energie=4.281%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]    9. Russia                 n=41500 M4.5+=13400 Mmax=7.0 part_energie=3.351%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c]   10. China                  n=37000 M4.5+=14300 Mmax=7.0 part_energie=2.67%
+[2026-11-30T15:54:41+01:00] [local-docker@5d961e4d897c] Gutenberg-Richter :
+[2026-11-30T15:54:49+01:00] [local-docker@5d961e4d897c]   all                n=2495400 Mc=4.6 n>=Mc=461300 b=1.218 +/- 0.002 a=11.27
+[2026-11-30T15:54:49+01:00] [local-docker@5d961e4d897c]   family_ML_Md       n=1026600 Mc=2.8 n>=Mc=615500 b=1.093 +/- 0.001 a=8.85
+[2026-11-30T15:54:49+01:00] [local-docker@5d961e4d897c]   family_Mw          n=202000 Mc=5.3 n>=Mc=53100 b=1.036 +/- 0.004 a=10.22
+[2026-11-30T15:54:49+01:00] [local-docker@5d961e4d897c]   family_mb          n=1266800 Mc=4.6 n>=Mc=326300 b=1.947 +/- 0.003 a=14.47
+[2026-11-30T15:54:49+01:00] [local-docker@5d961e4d897c]   global_neic        n=1845500 Mc=4.6 n>=Mc=456600 b=1.219 +/- 0.002 a=11.27
+[2026-11-30T15:54:49+01:00] [local-docker@5d961e4d897c]   regional_networks  n=649900 Mc=2.8 n>=Mc=387900 b=0.902 +/- 0.001 a=8.12
+[2026-11-30T15:54:50+01:00] [local-docker@5d961e4d897c] run_info {"tag": "x100", "app_id": "local-1796049986474", "master": "local[*]", "spark_version": "4.3.0", "namespace": "local-docker", "default_parallelism": 8, "executors": 0, "n_raw": 2515300, "n_clean": 2495400, "input": "file:///tmp/bench/x100/data.csv", "output": "file:///tmp/bench/out_x100", "total_s": 512.44, "read_s": 256.52, "clean_s": 157.69, "write_s": 86.07, "finished_at": "2026-11-30T15:54:49+0100"}
+=================== 04b_spark_x100 termine | 2026-11-30 15:54:57 CET | namespace=local-docker | user=root | host=5d961e4d897c ===================
