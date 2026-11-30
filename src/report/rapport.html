@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Rapport projet Big Data - USGS 2024</title>
+<style>
+@page { size: A4; margin: 13mm 14mm; }
+body { font-family: Arial, sans-serif; font-size: 9.6pt; line-height: 1.32; color: #000; }
+h1 { font-size: 14pt; margin: 0 0 2px; }
+h2 { font-size: 11pt; margin: 9px 0 3px; border-bottom: 1px solid #999; }
+p { margin: 3px 0; }
+table { border-collapse: collapse; width: 100%; margin: 3px 0; font-size: 8.6pt; break-inside: avoid; }
+tr { break-inside: avoid; }
+td, th { border: 1px solid #aaa; padding: 1.5px 4px; text-align: left; vertical-align: top; }
+th { background: #eee; }
+td.n { text-align: right; }
+ul { margin: 2px 0 2px 16px; padding: 0; }
+li { margin: 1px 0; }
+code { font-size: 8.6pt; }
+.small { font-size: 8.4pt; }
+img { width: 100%; }
+</style></head><body>
+
+<h1>Ecosystème Big Data II – Où se libère l'énergie sismique en 2024 ?</h1>
+<p><b>LATEB Alan, MCHANGAMA Jean Charles</b> – Dépôt Git : <b>https://github.com/AlanECE/bigdata_project</b></p>
+
+<h2>1. Problématique et données</h2>
+<p><b>Question.</b> En 2024, quelles régions concentrent l'énergie libérée par les séismes du catalogue USGS (M ≥ 2,5) ? Le catalogue suit-il la loi de Gutenberg-Richter (log<sub>10</sub>N = a − b·M, avec b proche de 1) une fois la magnitude de complétude Mc estimée, et le mélange des échelles de magnitude change-t-il ce résultat ? Les résultats sont vérifiables : les comptes sont comparés à l'API de l'USGS, le plus fort séisme à sa fiche officielle et les valeurs b sont recalculées sans Spark.</p>
+<p><b>Source.</b> USGS ANSS Comprehensive Earthquake Catalog (ComCat), service FDSN <code>earthquake.usgs.gov/fdsnws/event/1/query</code>, format CSV, domaine public (travail du gouvernement américain). L'API refuse plus de 20 000 évènements par requête, on télécharge donc 12 fichiers mensuels. Téléchargement le 27/11/2026 : <b>4 807 824 octets (4,81 Mo), 25 153 lignes, 22 colonnes</b>. Ce jeu n'a pas été vu en cours, il est public, sa taille est dans la limite et il contient des défauts réels (voir partie 3). Le résultat attendu (b ≈ 1) est connu en sismologie, ce qui permet de juger le résultat.</p>
+<p><b>Schéma</b> (colonnes utilisées en gras) : <b>time</b> (ISO 8601 UTC), <b>latitude</b>, <b>longitude</b>, <b>depth</b> (km), <b>mag</b>, <b>magType</b> (10 échelles), nst, gap, dmin, rms, <b>net</b> (réseau auteur), <b>id</b>, <b>updated</b>, <b>place</b> (texte libre), <b>type</b> (earthquake, explosion…), horizontalError, depthError, magError, magNst, <b>status</b> (reviewed/automatic), locationSource, magSource.</p>
+
+<h2>2. Pipeline et choix techniques</h2>
+<img src="pipeline.png" alt="schéma du pipeline">
+<ul>
+<li><b>Stockage S3 (MinIO Onyxia)</b> : zone <code>raw/</code> (CSV tels que reçus, partition <code>month=MM</code>, manifest avec sha256) et zone <code>processed/</code> (Parquet). Au 2e lancement (30/11) l'USGS avait modifié 2 fichiers mensuels (janvier et avril : même taille, même nombre de lignes, sha256 différent) et le script les a écrasés. Depuis, la zone raw est immuable : le script signale le changement et garde le fichier déja déposé, sinon les résultats ne seraient plus reproductibles.</li>
+<li><b>Ingestion en Python</b> (urllib + boto3) : 12 requêtes HTTP ne justifient pas Spark. Relançable sans effet de bord.</li>
+<li><b>Traitement en PySpark 4.3</b> : API DataFrame, aucune UDF Python (regex et maths natives, donc tout tourne dans la JVM des executors). Sur Onyxia le <code>spark-defaults</code> du service lance les executors en pods Kubernetes. Sorties en Parquet, <code>events_clean</code> partitionné par mois.</li>
+<li><b>Vérification avec DuckDB</b> : autre moteur et autre code, il relit le brut directement dans S3. Si on vérifiait avec Spark on vérifierait le code avec lui-même.</li>
+<li><b>Orchestration</b> : <code>run_all.sh</code> (étapes relançables une par une, logs horodatés) et deux Jobs Kubernetes (<code>k8s/</code>) avec <code>backoffLimit</code> pour la relance automatique. Argo Workflows a été envisagé mais pour 4 étapes en ligne droite un script suffit.</li>
+</ul>
+<p><b>Alternatives mesurées</b> (même requête : filtre séismes, group by mois × magType, count/somme énergie/max ; médiane de 3 exécutions ; conteneur <code>inseefrlab/onyxia-pyspark</code>, 8 vCPU, 3,7 Go RAM, Spark <code>local[*]</code>) :</p>
+<table><tr><th>Moteur / format</th><th>x1 (4,8 Mo CSV / 1,2 Mo Parquet)</th><th>x10 (48,5 Mo CSV / 5,8 Mo Parquet)</th><th>x100 (487,8 Mo CSV / 56,8 Mo Parquet)</th></tr>
+<tr><td>pandas – csv</td><td class='n'>0,14 s</td><td class='n'>0,45 s</td><td class='n'>13,67 s</td></tr>
+<tr><td>pandas – parquet</td><td class='n'>0,19 s</td><td class='n'>1,29 s</td><td class='n'>7,36 s</td></tr>
+<tr><td>duckdb – csv</td><td class='n'>0,22 s</td><td class='n'>0,36 s</td><td class='n'>4,14 s</td></tr>
+<tr><td>duckdb – parquet</td><td class='n'>0,04 s</td><td class='n'>0,07 s</td><td class='n'>1,20 s</td></tr>
+<tr><td>spark – csv</td><td class='n'>4,29 s</td><td class='n'>1,89 s</td><td class='n'>6,87 s</td></tr>
+<tr><td>spark – parquet</td><td class='n'>3,30 s</td><td class='n'>1,21 s</td><td class='n'>2,08 s</td></tr>
+</table>
+<p>Sur 4,8 Mo, pandas et DuckDB répondent en 0,04 à 0,2 s et Spark en 3 à 4 s : chez Spark c'est surtout le lancement des tâches. À x100 (488 Mo) l'ordre change : sur CSV pandas met 13,7 s, Spark 6,9 s, DuckDB 4,1 s. Parquet (zstd) est 4 à 8,6 fois plus petit que le CSV et, à x100, 3,3 à 3,4 fois plus rapide à lire pour DuckDB et Spark. DuckDB est le plus rapide partout mais il reste sur une seule machine ; on garde Spark pour le traitement car c'est le seul des trois qui répartit le calcul sur plusieurs pods quand les données ne tiennent plus dans un pod, et DuckDB sert à la vérification. Autre mesure sur le pipeline complet x1 : avec les 200 partitions de shuffle par défaut il prend 352 s, contre 128 s avec 8 partitions (25 000 lignes découpées en 200 tâches minuscules). Le premier essai, à 200 partitions et sans <code>repartition("month")</code>, a mis 87 s rien que pour écrire <code>events_clean</code> (200 tâches d'écriture vers S3) ; maintenant il y a 12 fichiers, un par mois.</p>
+
+<h2>3. Qualité des données</h2>
+<p>Contrôles calculés par Spark sur les 25 153 lignes brutes (table <code>processed/quality_report</code>) :</p>
+<table>
+<tr><th>Problème (exemple réel)</th><th>Lignes</th><th>Traitement</th></tr>
+<tr><td>Évènements qui ne sont pas des séismes : 183 <i>mining explosion</i>, 9 <i>ice quake</i>, 3 <i>other event</i>, 2 <i>explosion</i>, 1 <i>mine collapse</i>, 1 <i>quarry blast</i></td><td class="n">199</td><td>écartés de l'analyse</td></tr>
+<tr><td>10 échelles de magnitude mélangées : mb 12 609, ml 8 250, md 2 209, mww 1 172, mwr 709, mw 135, mb_lg 60, mwb 4, mh 4, mlr 1</td><td class="n">25 153</td><td>regroupées en familles Mw / mb / ML_Md, analyse G-R par sous-catalogue</td></tr>
+<tr><td>Magnitudes à 2 décimales des réseaux régionaux (ex. <code>3.22 md</code>, réseau pr) alors que les autres sont au dixième</td><td class="n">3 684</td><td>arrondi au 0,1 (<code>mag_bin</code>) pour l'histogramme</td></tr>
+<tr><td>Champ <code>place</code> remplacé par le titre de l'évènement : <code>2024 Noto Peninsula, Japan Earthquake</code>. Sans traitement la région devient « Japan Earthquake » et le Japon tombe de 19,4 % à 2,7 % de l'énergie (du 1er rang à environ le 10e)</td><td class="n">6</td><td>suppression du suffixe « Earthquake » et de l'année</td></tr>
+<tr><td><code>place</code> sans pays : <code>south of the Fiji Islands</code> (381), <code>Fiji region</code> (230), <code>northern Mid-Atlantic Ridge</code> (89) ; abréviations <code>CA</code>, <code>MX</code>, <code>NV</code></td><td class="n">2 841</td><td>regex (préfixes de direction, « region ») + table d'alias</td></tr>
+<tr><td>Statut <code>automatic</code> (pas relu par un sismologue)</td><td class="n">354</td><td>gardé, colonne <code>is_reviewed</code></td></tr>
+<tr><td>Profondeur négative (ex. −0,44 km, « 15 km SW of Westley, CA ») : au-dessus du niveau de la mer</td><td class="n">102</td><td>gardé, <code>depth_km</code> ramené à 0</td></tr>
+<tr><td>Valeurs manquantes : nst 1 558, gap 1 559, dmin 1 639, horizontalError 1 822, magError 1 737, magNst 1 598, rms 1</td><td class="n">≤ 1 822</td><td>laissées à null (colonnes non utilisées)</td></tr>
+<tr><td>Contrôlés sans anomalie : lignes mal formées, dates illisibles, doublons d'id, coordonnées hors bornes, mag nulle, date hors 2024, mois du fichier ≠ mois de la date</td><td class="n">0</td><td>règle gardée dans le code (filtre)</td></tr>
+</table>
+<p>Résultat : <b>24 954 séismes</b> retenus. Le défaut le plus génant est l'hétérogénéité du catalogue : les réseaux régionaux américains (ak, ci, nc, pr…) publient des ML/Md dès 2,5 alors que le reste du monde n'est couvert qu'à partir de M≈4,5 en mb. Un comptage brut par région n'a donc pas de sens (l'Alaska a 5 512 évènements, plus que le Japon, juste parce que son réseau est dense), d'où le choix de l'énergie comme indicateur.</p>
+
+<h2>4. Résultats</h2>
+<p><b>Dataset final 1 – <code>region_stats</code></b> (énergie E = 10<sup>1,5M+4,8</sup> J, total 8,40·10<sup>16</sup> J) :</p>
+<table><tr><th>#</th><th>Région</th><th>Séismes</th><th>M≥4,5</th><th>M≥6</th><th>Mmax</th><th>Part énergie</th><th>Prof. moy. (km)</th></tr>
+<tr><td>1</td><td>Japan</td><td class='n'>1201</td><td class='n'>535</td><td class='n'>10</td><td class='n'>7,5</td><td class='n'>19,4 %</td><td class='n'>65,3</td></tr>
+<tr><td>2</td><td>Taiwan</td><td class='n'>446</td><td class='n'>223</td><td class='n'>5</td><td class='n'>7,4</td><td class='n'>10,7 %</td><td class='n'>23,7</td></tr>
+<tr><td>3</td><td>Chile</td><td class='n'>565</td><td class='n'>171</td><td class='n'>3</td><td class='n'>7,4</td><td class='n'>10,4 %</td><td class='n'>83,2</td></tr>
+<tr><td>4</td><td>Vanuatu</td><td class='n'>446</td><td class='n'>254</td><td class='n'>8</td><td class='n'>7,3</td><td class='n'>8,5 %</td><td class='n'>101,0</td></tr>
+<tr><td>5</td><td>Philippines</td><td class='n'>772</td><td class='n'>427</td><td class='n'>5</td><td class='n'>7,1</td><td class='n'>6,5 %</td><td class='n'>68,3</td></tr>
+<tr><td>6</td><td>Peru</td><td class='n'>256</td><td class='n'>108</td><td class='n'>3</td><td class='n'>7,2</td><td class='n'>5,2 %</td><td class='n'>73,2</td></tr>
+<tr><td>7</td><td>Tonga</td><td class='n'>616</td><td class='n'>328</td><td class='n'>6</td><td class='n'>6,9</td><td class='n'>4,3 %</td><td class='n'>150,6</td></tr>
+<tr><td>8</td><td>Papua New Guinea</td><td class='n'>609</td><td class='n'>316</td><td class='n'>8</td><td class='n'>6,9</td><td class='n'>4,3 %</td><td class='n'>78,4</td></tr>
+<tr><td>9</td><td>Russia</td><td class='n'>415</td><td class='n'>134</td><td class='n'>4</td><td class='n'>7,0</td><td class='n'>3,4 %</td><td class='n'>69,6</td></tr>
+<tr><td>10</td><td>China</td><td class='n'>370</td><td class='n'>143</td><td class='n'>1</td><td class='n'>7,0</td><td class='n'>2,7 %</td><td class='n'>11,1</td></tr>
+</table>
+<p>Les 5 premières régions concentrent <b>55,5 %</b> de l'énergie, les 10 premières 75,4 %. Un seul séisme (Noto, M7,5, 01/01/2024) pèse 13,4 % de l'énergie de l'année : l'énergie est dominée par quelques gros évènements, ce qui est cohérent avec une loi en puissance.</p>
+<p><b>Dataset final 2 – <code>gr_summary</code></b> (Mc par maximum de courbure + 0,2 ; b par maximum de vraisemblance d'Aki ; erreur de Shi & Bolt) :</p>
+<table><tr><th>Sous-catalogue</th><th>Séismes</th><th>Mc</th><th>n ≥ Mc</th><th>b ± erreur</th><th>a</th></tr>
+<tr><td>tout le catalogue</td><td class='n'>24954</td><td class='n'>4,6</td><td class='n'>4613</td><td class='n'>1,22 ± 0,02</td><td class='n'>9,27</td></tr>
+<tr><td>échelles ML/Md seules</td><td class='n'>10266</td><td class='n'>2,8</td><td class='n'>6155</td><td class='n'>1,09 ± 0,01</td><td class='n'>6,85</td></tr>
+<tr><td>échelle Mw seule</td><td class='n'>2020</td><td class='n'>5,3</td><td class='n'>531</td><td class='n'>1,04 ± 0,04</td><td class='n'>8,22</td></tr>
+<tr><td>échelle mb seule</td><td class='n'>12668</td><td class='n'>4,6</td><td class='n'>3263</td><td class='n'>1,95 ± 0,03</td><td class='n'>12,47</td></tr>
+<tr><td>réseau mondial NEIC (net=us)</td><td class='n'>18455</td><td class='n'>4,6</td><td class='n'>4566</td><td class='n'>1,22 ± 0,02</td><td class='n'>9,27</td></tr>
+<tr><td>réseaux régionaux (net≠us)</td><td class='n'>6499</td><td class='n'>2,8</td><td class='n'>3879</td><td class='n'>0,90 ± 0,01</td><td class='n'>6,12</td></tr>
+</table>
+<p>Sur tout le catalogue b = 1,22 ± 0,02, donc au-dessus de 1. Le découpage explique l'écart : en Mw seule (531 séismes au-dessus de Mc = 5,3) b = 1,04 ± 0,04 et en ML/Md seules b = 1,09 ± 0,01, proches de 1 comme attendu. En mb seule b = 1,95 : les séismes forts sont publiés en Mw et manquent dans la queue de la distribution mb, la pente est trop raide. Le b global de 1,22 vient du mélange des échelles et pas d'une anomalie physique. Les réseaux régionaux pris ensemble donnent 0,90 (ils mélangent ML, Md et quelques Mw) avec Mc = 2,8 contre 4,6 pour le réseau mondial : la complétude du catalogue n'est pas la même partout.</p>
+<p><b>Vérification indépendante</b> (<code>03_verify.py</code>, DuckDB, <b>10 PASS / 0 FAIL</b>) : V1 lignes brutes par mois = API <code>count</code> de l'USGS (25 153) ; V2 séismes par mois DuckDB = Spark (24 954) ; V3 énergie totale égale à 10<sup>−9</sup> près ; V4 Mc, n et b recalculés en Python pur (arrondi décimal) identiques pour les 5 sous-catalogues ; V5 plus fort séisme <code>us6000m0xl</code> M7,5 = fiche de l'API USGS ; V6 énergie du Japon par <code>place ILIKE '%japan%'</code> sur le brut = région « Japan » de Spark (1 201 séismes), ce qui valide le nettoyage du champ <code>place</code>.</p>
+<p><b>Limites.</b> La formule d'énergie est faite pour Mw/Ms ; elle est appliquée à toutes les échelles, mais 92,9 % de l'énergie vient d'évènements en Mw donc l'effet reste faible. Les régions viennent d'un texte, pas de polygones (l'Alaska regroupe les Aléoutiennes, les dorsales sont à part). Une seule année : 3 séismes (M7,4 à 7,5) font 32 % de l'énergie, le classement dépend donc de quelques évènements. La valeur b dépend de la méthode de calcul de Mc (maximum de courbure, souvent un peu bas). Le catalogue est vivant : il a changé pendant le projet.</p>
+
+<h2>5. Si les données étaient 100 fois plus grosses</h2>
+<p><b>Mesuré</b> : x100 = 2,5 M lignes, 488 Mo de CSV (57 Mo en Parquet). Le pipeline Spark complet en <code>local[*]</code> passe de 128 s (x1) à 512 s (x100) : 100 fois plus de données pour 4 fois plus de temps, le coût fixe de Spark est amorti. Il a d'abord planté en <code>SparkOutOfMemoryError</code> avec 1 Go de driver (cache de la table + tri de la déduplication sur 8 tâches), il passe avec 2 Go. Les résultat ne changent pas (lignes dupliquées : même b, erreur divisée par 10, a + 2), le calcul ne dépend donc pas du volume.</p>
+<p><b>Ce qu'il faudrait changer sur Onyxia</b> : (1) ingestion : 20 000 évènements max par requête, il faudrait découper par jour ou par région et paralléliser les requètes ; (2) Spark en mode Kubernetes avec plusieurs executors (par ex. 4 × 2 cœurs, 4 Go) au lieu d'un seul pod, remonter <code>spark.sql.shuffle.partitions</code> (8 deviendrait trop petit, viser des partitions de 100 à 200 Mo) et ne plus mettre toute la table en cache ; (3) écrire le brut aussi en Parquet dès l'ingestion (8,6 fois moins de volume à relire) ; (4) la vérification de b en Python pur (boucle sur les magnitudes) deviendrait lente, il faudrait la passer en SQL DuckDB, qui lit encore 488 Mo en 4 s. pandas, qui charge tout en mémoire, ne serait plus une option au-delà de quelques Go. Côté résultats, un vrai catalogue 100 fois plus gros couvrirait plus d'années ou des magnitudes plus faibles : l'erreur sur b baisserait en 1/√n, mais les écarts de complétude entre réseaux pèseraient encore plus.</p>
+
+<h2>6. Preuves (dossier <code>evidence/</code>)</h2>
+<p class="small">Les captures 01 à 09 et les mesures de ce rapport viennent d'une exécution complète le 30/11/2026 avec l'image Spark des services Onyxia (<code>inseefrlab/onyxia-pyspark:py3.13.15-spark4.3.0</code>) et un stockage S3 local (namespace <code>local-docker</code>). Les captures 10 et suivantes montrent les mêmes étapes sur Onyxia avec l'identifiant et l'heure.</p>
+<ul class="small">
+<li><b>01 à 05</b> : terminal, logs horodatés de chaque étape (ingestion, Spark avec contrôles qualité et résultats, vérification 10 PASS / 0 FAIL, benchmark + run x100 + run à 200 partitions + trace du OutOfMemory, contenu du bucket raw et processed).</li>
+<li><b>06, 06b, 07, 07b</b> : console S3 : <code>raw/usgs_earthquakes_2024/</code> (12 mois + manifest), fichier de janvier, <code>processed/</code>, <code>region_stats_csv/</code>.</li>
+<li><b>08, 09</b> : Spark History Server : les 6 exécutions du pipeline (dont l'essai x100 en échec mémoire) et les 55 jobs du run x1.</li>
+<li><b>10 à 17</b> : Onyxia : explorateur S3 raw et processed, terminaux ingest / spark / verify, pods executors (<code>kubectl get pods</code>), interface Spark, Job Kubernetes <code>usgs-verify</code>.</li>
+<li><b>evidence/logs_local/</b> : logs texte de chaque étape.</li>
+</ul>
+</body></html>
