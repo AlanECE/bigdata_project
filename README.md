@@ -25,9 +25,9 @@ En 2024, quelles régions concentrent l'énergie libérée par les séismes du c
 1. Sur Onyxia, lancer un service `vscode-pyspark`, ouvrir un terminal :
    ```bash
    git clone https://github.com/AlanECE/bigdata_project.git && cd bigdata_project
-   export S3_BUCKET=<idep>          # S3_PREFIX=bigdata_project par défaut
    bash src/run_all.sh              # ingest -> spark -> verify -> bench -> ls
    ```
+   Le bucket est déduit du namespace (`user-<idep>` → bucket `<idep>`), la première ligne affichée le donne. Sinon le fixer avant : `export S3_BUCKET=monidep` (sans les `< >`, sinon bash plante sur `syntax error near unexpected token`).
 2. Étapes seules (reprise après erreur) : `bash src/run_all.sh ingest|spark|verify|bench|ls`, ou plusieurs : `bash src/run_all.sh spark verify`. L'ingestion ne remplace jamais un fichier brut déja déposé (zone raw immuable, avertissement si la source USGS a changé, `INGEST_ARGS=--force` pour remplacer) ; Spark et la vérification écrivent en `overwrite`, on peut les relancer autant de fois que besoin. Logs horodatés dans `logs/`.
 3. Spark utilise le `spark-defaults` du service : master Kubernetes, executors lancés en pods. Pendant l'étape spark : `kubectl get pods -l spark-role=executor`. Pour forcer le mode local : `export SPARK_MASTER=local[*]`.
 4. Jobs Kubernetes (sans service ouvert) : créer le secret (`k8s/secret-s3.example.yaml`, commande `kubectl create secret` en tête du fichier), puis `kubectl apply -f k8s/job-pipeline.yaml` et `kubectl apply -f k8s/job-verify.yaml`, suivi avec `kubectl logs -f job/usgs-pipeline`. Relance : `kubectl delete job usgs-pipeline` puis `apply`. Les jetons S3 Onyxia expirent : recréer le secret avant.

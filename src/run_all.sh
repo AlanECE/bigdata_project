@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
 # Lance tout le pipeline. Usage (depuis la racine du depot) :
-#   export S3_BUCKET=<votre_idep_onyxia>      # bucket perso Onyxia
+#   (optionnel) export S3_BUCKET=monidep   # sinon deduit du namespace Onyxia user-<idep>
 #   bash src/run_all.sh [etape ...]   etapes : ingest spark verify bench bench_spark ls all
 #   ex : bash src/run_all.sh spark verify
 # Chaque etape est relancable seule (idempotente : ecriture en mode overwrite).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${S3_BUCKET:?export S3_BUCKET=<votre_idep_onyxia>}"
+NS=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace 2>/dev/null || echo "${KUBERNETES_NAMESPACE:-local-docker}")
+# sur Onyxia le bucket perso porte le nom de l'idep (namespace user-<idep>) :
+# si S3_BUCKET n'est pas fourni on le deduit du namespace
+if [[ -z "${S3_BUCKET:-}" && $NS == user-* ]]; then export S3_BUCKET="${NS#user-}"; fi
+if [[ -z "${S3_BUCKET:-}" && $NS == projet-* ]]; then export S3_BUCKET="$NS"; fi
+: "${S3_BUCKET:?export S3_BUCKET=votre_idep_onyxia (sans les < >)}"
 export S3_PREFIX="${S3_PREFIX:-bigdata_project}"
+echo "bucket S3 : $S3_BUCKET / prefixe : $S3_PREFIX / namespace : $NS"
 STEPS=" ${*:-all} "
 want() { for s in "$@"; do [[ $STEPS == *" $s "* ]] && return 0; done; return 1; }
 mkdir -p logs
-NS=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace 2>/dev/null || echo "${KUBERNETES_NAMESPACE:-local-docker}")
 banner() { echo "=================== $1 | $(date '+%Y-%m-%d %H:%M:%S %Z') | namespace=$NS | user=$(whoami) | host=$(hostname) ==================="; }
 
 pip install -q -r src/requirements.txt 2>&1 | tail -1 || true
