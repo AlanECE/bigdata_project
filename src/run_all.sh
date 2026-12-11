@@ -15,6 +15,12 @@ pip install -q -r src/requirements.txt 2>&1 | tail -1 || true
 S3_BUCKET=$(python src/detect_bucket.py) || { echo "pas de bucket S3 utilisable, voir le message au-dessus"; exit 1; }
 export S3_BUCKET
 echo "bucket S3 : $S3_BUCKET / prefixe : $S3_PREFIX / namespace : $NS"
+# executors k8s (mode Onyxia) : le quota du namespace refuse un pod sans limits.cpu
+# ("must specify limits.cpu"), on fixe donc requests/limits. Ignore en local[*].
+K8S_CONF="--conf spark.executor.instances=${SPARK_EXECUTORS:-2} --conf spark.executor.cores=1
+ --conf spark.executor.memory=${SPARK_EXEC_MEM:-2g}
+ --conf spark.kubernetes.executor.request.cores=${SPARK_EXEC_REQ_CORES:-500m}
+ --conf spark.kubernetes.executor.limit.cores=${SPARK_EXEC_LIMIT_CORES:-1}"
 STEPS=" ${*:-all} "
 want() { for s in "$@"; do [[ $STEPS == *" $s "* ]] && return 0; done; return 1; }
 mkdir -p logs
@@ -32,7 +38,7 @@ if want ingest all; then
 fi
 if want spark all; then
   # sur Onyxia spark-defaults fixe deja master=k8s (executors = pods du namespace)
-  run 02_spark spark-submit ${SPARK_MASTER:+--master $SPARK_MASTER} \
+  run 02_spark spark-submit ${SPARK_MASTER:+--master $SPARK_MASTER} $K8S_CONF \
       --conf spark.ui.showConsoleProgress=false ${SPARK_EXTRA_CONF:-} --py-files src/common.py src/02_spark_pipeline.py
 fi
 if want verify all; then
@@ -52,7 +58,7 @@ if want bench bench_spark all; then
         --input "file://$BD/x100/data.csv" --output "file://$BD/out_x100" --tag x100
   fi
   # meme pipeline x1 avec les 200 partitions de shuffle par defaut (pour comparer)
-  SPARK_SHUFFLE_PARTITIONS=200 run 04c_spark_p200 spark-submit ${SPARK_MASTER:+--master $SPARK_MASTER} \
+  SPARK_SHUFFLE_PARTITIONS=200 run 04c_spark_p200 spark-submit ${SPARK_MASTER:+--master $SPARK_MASTER} $K8S_CONF \
       --conf spark.ui.showConsoleProgress=false ${SPARK_EXTRA_CONF:-} --py-files src/common.py \
       src/02_spark_pipeline.py --output "s3a://$S3_BUCKET/$S3_PREFIX/bench/out_p200" --tag p200
 fi
