@@ -21,19 +21,25 @@ Chaque capture montre la date/heure et le namespace `local-docker`.
 | 09_local_spark_jobs.png | Spark History Server : jobs du pipeline |
 | 10_local_k8s_jobs.png | cluster Kubernetes local (kind), namespace `bigdata-local` : Jobs `usgs-pipeline` et `usgs-verify` (manifests de `k8s/`) terminés, logs |
 
-## Captures à faire sur Onyxia (ID Onyxia + date visibles)
+## Captures Onyxia (11/12/2026, namespace `user-a-lateb-ece`, bucket `user-a-lateb-ece`)
 
-Numéroter à la suite (11_, 12_, ...). Sur chaque capture : l'identifiant Onyxia
-(barre du haut de datalab.sspcloud.fr ou `namespace=user-<idep>` dans le terminal) et l'horloge.
+| Fichier | Contenu |
+|---|---|
+| 11_onyxia_s3_raw.png | explorateur S3 Onyxia : `bigdata_project/raw/usgs_earthquakes_2024/` (12 mois + manifest) |
+| 12_onyxia_s3_processed.png | explorateur S3 Onyxia : `bigdata_project/processed/` (9 dossiers de résultats) |
+| 13_onyxia_ingest.png | terminal : ingestion USGS vers S3 (25 153 lignes, 4,81 Mo) |
+| 14a_onyxia_spark_essai_executor_k8s.png | log Spark avec executors Kubernetes : top 10 des régions, début de Gutenberg-Richter |
+| 14b_onyxia_spark_quota_executor.png | erreur `exceeded quota: onyxia-quota` (requests.memory 1Gi) sur un executor |
+| 14c_onyxia_spark_controles_qualite_run_interrompu.png | contrôles qualité Spark ; run interrompu (pod VS Code tué, OOMKilled) |
+| 14d_onyxia_spark_run_info_s3_et_lancement_job.png | `run_info` d'un run Spark complet lu dans S3 (`local[2]`) + lancement du Job |
+| 15_onyxia_executors.png | `kubectl get pods` : pod executor Spark `Running` dans le namespace |
+| 17_onyxia_verify.png | vérification DuckDB : 10 PASS / 0 FAIL |
+| 18_onyxia_k8s_job_complete.png | Job `usgs-pipeline` : `Complete 1/1`, pod `Succeeded`, code de sortie 0 |
+| 18a_onyxia_jobs_evicted_node_disk.png | 3 pods du Job `Evicted` (nœuds sans disque : ephemeral-storage) |
+| 18b_onyxia_job_logs_spark_verify.png | logs du Job : ingestion, Spark, vérification 10 PASS, listing S3 |
 
-1. `11_onyxia_s3_raw.png` : explorateur « Mes fichiers » sur `<idep>/bigdata_project/raw/usgs_earthquakes_2024/`
-2. `12_onyxia_s3_processed.png` : même chose sur `processed/`
-3. `13_onyxia_ingest.png` : terminal après `bash src/run_all.sh ingest`
-4. `14_onyxia_spark.png` : terminal après `bash src/run_all.sh spark` (ligne `master=k8s://...`)
-5. `15_onyxia_executors.png` : `kubectl get pods` pendant l'étape spark (pods executors)
-6. `16_onyxia_spark_ui.png` : interface Spark (onglet Executors) via le lien du service
-7. `17_onyxia_verify.png` : terminal après `bash src/run_all.sh verify` (10 PASS)
-8. `18_onyxia_k8s_job.png` : `kubectl get jobs,pods -l app=usgs-bigdata` + `kubectl logs job/usgs-verify`
+Les captures 01 à 10 (local, namespace `local-docker` / `bigdata-local`) restent dans ce dossier : elles ont servi aux mesures
+du rapport (benchmark x1/x10/x100, essai x100 en échec mémoire, test des Jobs sur un cluster kind).
 
 Les logs horodatés de chaque étape sont aussi dans `logs/` (non versionné) ; une copie
-de ceux du run local (et des 2 Jobs k8s) est dans `evidence/logs_local/`.
+de ceux du run local (et des 2 Jobs k8s locaux) est dans `evidence/logs_local/`.
