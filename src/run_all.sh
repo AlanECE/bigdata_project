@@ -26,12 +26,15 @@ K8S_CONF="--conf spark.dynamicAllocation.enabled=false
  --conf spark.executor.memoryOverhead=${SPARK_EXEC_OVERHEAD:-128m}
  --conf spark.kubernetes.executor.request.cores=${SPARK_EXEC_REQ_CORES:-250m}
  --conf spark.kubernetes.executor.limit.cores=${SPARK_EXEC_LIMIT_CORES:-1}"
-# pod limite en memoire (service Onyxia ~2 Go) : pas de x100 dans le benchmark,
-# sinon le pod vscode lui-meme se fait tuer (OOMKilled)
+# pod limite en memoire (service Onyxia ~2 Go, dont ~0,5 Go pour VS Code) :
+# pas de x100 dans le benchmark et driver Spark reduit, sinon le pod vscode
+# lui-meme se fait tuer (OOMKilled) et la page VS Code plante
 MEM_LIMIT=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo max)
-if [[ $MEM_LIMIT =~ ^[0-9]+$ && $MEM_LIMIT -lt 6000000000 && -z "${BENCH_ARGS:-}" ]]; then
-  BENCH_ARGS="--factors 1 10"
-  echo "memoire du pod limitee a $((MEM_LIMIT / 1048576)) Mo : benchmark limite a x1 et x10"
+if [[ $MEM_LIMIT =~ ^[0-9]+$ && $MEM_LIMIT -lt 6000000000 ]]; then
+  BENCH_ARGS="${BENCH_ARGS:---factors 1 10}"
+  SPARK_EXTRA_CONF="${SPARK_EXTRA_CONF:---driver-memory ${SPARK_DRIVER_MEM:-640m}}"
+  export BENCH_DRIVER_MEM="${BENCH_DRIVER_MEM:-640m}"
+  echo "memoire du pod limitee a $((MEM_LIMIT / 1048576)) Mo : benchmark x1 et x10, driver Spark ${SPARK_DRIVER_MEM:-640m}"
 fi
 STEPS=" ${*:-all} "
 want() { for s in "$@"; do [[ $STEPS == *" $s "* ]] && return 0; done; return 1; }
