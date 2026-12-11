@@ -37,9 +37,17 @@ kubectl get pods -l job-name="$NAME" -o wide
 
 # logs filtres (sans les INFO de Spark) jusqu'a la fin du conteneur
 kubectl logs -f "job/$NAME" -c "$CONTAINER" 2>&1 \
-  | grep --line-buffered -E '^\[20|^=====|Traceback|Error:|Exception:|Killed' | cut -c1-200 || true
+  | grep --line-buffered -E '^\[20|^=====|^bucket|^pas de|^memoire|buckets essayes|Aucun|Traceback|Error|Exception:|Killed|[Dd]enied' \
+  | grep --line-buffered -v -E ' INFO | WARN ' | cut -c1-200 || true
 
-until s=$(kubectl get job "$NAME" -o jsonpath='{.status.succeeded}{.status.failed}'); [[ -n $s ]]; do sleep 5; done
+# attendre la fin du Job (Complete, ou Failed apres les relances du backoffLimit)
+until c=$(kubectl get job "$NAME" -o jsonpath='{.status.conditions[*].type}'); [[ $c == *Complete* || $c == *Failed* ]]; do sleep 5; done
+# pour chaque pod en echec : la fin de son log, sans filtre, pour voir l'erreur
+for p in $(kubectl get pods -l job-name="$NAME" -o jsonpath='{range .items[?(@.status.phase=="Failed")]}{.metadata.name}{" "}{end}'); do
+  echo "---- pod en echec $p : fin du log ----"
+  kubectl logs "$p" -c git-clone --tail=5 2>/dev/null | cut -c1-200 || true
+  kubectl logs "$p" -c "$CONTAINER" --tail=25 2>/dev/null | grep -v '^\s*at ' | cut -c1-200 || true
+done
 echo
 echo "== resume $(date '+%Y-%m-%d %H:%M:%S %Z') | namespace=$NS"
 kubectl get jobs,pods -l app=usgs-bigdata -o wide
