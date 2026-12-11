@@ -7,19 +7,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NS=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace 2>/dev/null || echo "${KUBERNETES_NAMESPACE:-local-docker}")
-# sur Onyxia le bucket perso porte le nom de l'idep (namespace user-<idep>) :
-# si S3_BUCKET n'est pas fourni on le deduit du namespace
-if [[ -z "${S3_BUCKET:-}" && $NS == user-* ]]; then export S3_BUCKET="${NS#user-}"; fi
-if [[ -z "${S3_BUCKET:-}" && $NS == projet-* ]]; then export S3_BUCKET="$NS"; fi
-: "${S3_BUCKET:?export S3_BUCKET=votre_idep_onyxia (sans les < >)}"
 export S3_PREFIX="${S3_PREFIX:-bigdata_project}"
+pip install -q -r src/requirements.txt 2>&1 | tail -1 || true
+
+# bucket perso : S3_BUCKET si fourni, sinon recherche (jeton S3, namespace...) avec
+# un test d'ecriture, car le namespace user-xxx ne donne pas toujours le vrai nom
+S3_BUCKET=$(python src/detect_bucket.py) || { echo "pas de bucket S3 utilisable, voir le message au-dessus"; exit 1; }
+export S3_BUCKET
 echo "bucket S3 : $S3_BUCKET / prefixe : $S3_PREFIX / namespace : $NS"
 STEPS=" ${*:-all} "
 want() { for s in "$@"; do [[ $STEPS == *" $s "* ]] && return 0; done; return 1; }
 mkdir -p logs
 banner() { echo "=================== $1 | $(date '+%Y-%m-%d %H:%M:%S %Z') | namespace=$NS | user=$(whoami) | host=$(hostname) ==================="; }
-
-pip install -q -r src/requirements.txt 2>&1 | tail -1 || true
 
 run() {  # run <nom> <commande...> -> log horodate dans logs/
   local name=$1; shift
