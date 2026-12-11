@@ -41,14 +41,12 @@ def candidates(s3):
     for k in ("preferred_username", "username", "name"):
         if isinstance(claims.get(k), str):
             out.append(claims[k])
-    try:
-        out += [b["Name"] for b in s3.list_buckets().get("Buckets", [])]
-    except Exception as e:
-        print(f"  list_buckets refuse ({type(e).__name__})", file=sys.stderr)
+    # on ne teste QUE des noms derives de notre propre identite (jamais la liste
+    # complete des buckets du serveur : elle contient ceux des autres utilisateurs)
     ns = namespace()
     if ns.startswith("user-"):
         idep = ns[5:]
-        out += [idep, idep.replace("-", "_"), idep.replace("-", "."), ns]
+        out += [ns, idep, idep.replace("-", "_"), idep.replace("-", ".")]
     elif ns.startswith("projet-"):
         out.append(ns)
     seen, res = set(), []
