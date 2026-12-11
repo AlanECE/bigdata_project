@@ -51,3 +51,5 @@ done
 echo
 echo "== resume $(date '+%Y-%m-%d %H:%M:%S %Z') | namespace=$NS"
 kubectl get jobs,pods -l app=usgs-bigdata -o wide
+echo "-- noeud / raison / code de sortie de chaque pod du Job (Evicted = noeud Onyxia plein) :"
+kubectl get pods -l job-name="$NAME" -o custom-columns=POD:.metadata.name,NODE:.spec.nodeName,PHASE:.status.phase,REASON:.status.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,MSG:.status.message | cut -c1-200
