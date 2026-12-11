@@ -10,7 +10,7 @@ metadata:
   name: usgs-pipeline
   labels: {app: usgs-bigdata, step: all}
 spec:
-  backoffLimit: 2
+  backoffLimit: 5   # nœud Onyxia parfois plein (Evicted ephemeral-storage) : on laisse plusieurs essais
   ttlSecondsAfterFinished: 86400
   template:
     metadata:
