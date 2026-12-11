@@ -28,6 +28,9 @@ spec:
               value: https://github.com/AlanECE/bigdata_project.git
             - name: HOME
               value: /tmp
+          resources:   # le quota exige des limits.cpu sur chaque conteneur
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
           volumeMounts: [{name: work, mountPath: /work}]
       containers:
         - name: pipeline
@@ -42,8 +45,10 @@ spec:
           envFrom:
             - secretRef: {name: s3-credentials}
           resources:
-            requests: {cpu: "1", memory: 2Gi}
-            limits: {cpu: "2", memory: 4Gi}
+            # quota Onyxia user : requests.memory 1Gi / limits.memory 4Gi au total,
+            # service vscode compris (400Mi / 2000Mi) -> lancer les Jobs un par un
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1800Mi}
           volumeMounts: [{name: work, mountPath: /work}]
       volumes:
         - name: work

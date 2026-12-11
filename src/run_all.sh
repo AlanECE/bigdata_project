@@ -15,12 +15,24 @@ pip install -q -r src/requirements.txt 2>&1 | tail -1 || true
 S3_BUCKET=$(python src/detect_bucket.py) || { echo "pas de bucket S3 utilisable, voir le message au-dessus"; exit 1; }
 export S3_BUCKET
 echo "bucket S3 : $S3_BUCKET / prefixe : $S3_PREFIX / namespace : $NS"
-# executors k8s (mode Onyxia) : le quota du namespace refuse un pod sans limits.cpu
-# ("must specify limits.cpu"), on fixe donc requests/limits. Ignore en local[*].
-K8S_CONF="--conf spark.executor.instances=${SPARK_EXECUTORS:-2} --conf spark.executor.cores=1
- --conf spark.executor.memory=${SPARK_EXEC_MEM:-2g}
- --conf spark.kubernetes.executor.request.cores=${SPARK_EXEC_REQ_CORES:-500m}
+# executors k8s (mode Onyxia). Quota du namespace user (onyxia-quota) : limits.cpu
+# obligatoire, requests.memory 1Gi au total dont 400Mi deja pris par le service vscode.
+# Spark met request = limit = memory + overhead : 480m + 128m = 608Mi tient dans les 624Mi
+# restants. Un seul executor, allocation dynamique coupee (sinon chaque pod refuse
+# compte comme un echec et Spark s'arrete a 20). Ignore en local[*].
+K8S_CONF="--conf spark.dynamicAllocation.enabled=false
+ --conf spark.executor.instances=${SPARK_EXECUTORS:-1} --conf spark.executor.cores=1
+ --conf spark.executor.memory=${SPARK_EXEC_MEM:-480m}
+ --conf spark.executor.memoryOverhead=${SPARK_EXEC_OVERHEAD:-128m}
+ --conf spark.kubernetes.executor.request.cores=${SPARK_EXEC_REQ_CORES:-250m}
  --conf spark.kubernetes.executor.limit.cores=${SPARK_EXEC_LIMIT_CORES:-1}"
+# pod limite en memoire (service Onyxia ~2 Go) : pas de x100 dans le benchmark,
+# sinon le pod vscode lui-meme se fait tuer (OOMKilled)
+MEM_LIMIT=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo max)
+if [[ $MEM_LIMIT =~ ^[0-9]+$ && $MEM_LIMIT -lt 6000000000 && -z "${BENCH_ARGS:-}" ]]; then
+  BENCH_ARGS="--factors 1 10"
+  echo "memoire du pod limitee a $((MEM_LIMIT / 1048576)) Mo : benchmark limite a x1 et x10"
+fi
 STEPS=" ${*:-all} "
 want() { for s in "$@"; do [[ $STEPS == *" $s "* ]] && return 0; done; return 1; }
 mkdir -p logs
